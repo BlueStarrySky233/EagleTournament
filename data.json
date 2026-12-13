@@ -1,0 +1,105 @@
+{
+    "tournaments": [
+        {
+            "id": 1,
+            "name": "福瑞杯",
+            "startDate": "2026-03-12T18:00:00",
+            "endDate": "2026-03-12T18:35:00",
+            "status": "已结束",
+            "winningTeam": 1
+        }
+    ],
+    "history": [
+        {
+            "id": 101,
+            "tournamentId": 1,
+            "status": "finished",
+            "bestOf": 1,
+            "teams": [
+                {"id": 1, "name": "海神开剥了", "logo": "./assets/team1.jpg"},
+                {"id": 2, "name": "雕长三万里", "logo": "./assets/team2.jpg"}
+            ],
+            "time": "2026-03-12T18:00:00",
+            "scores": [
+                13,
+                5
+            ],
+            "detail": [
+                [
+                    [1, 23, 21, 3, "Damaiyo"],
+                    [2, 20, 17, 2, "眼皮大王"],
+                    [3, 13, 17, 5, "GXH"],
+                    [4, 9, 20, 8, "利贺田LL"],
+                    [5, 10, 16, 2, "Ayanami"]
+                ],
+                [
+                    [6, 22, 16, 6, "k1K0"],
+                    [7, 24, 12, 2, "二月h"],
+                    [8, 8, 16, 4, "天绝子"],
+                    [9, 5, 15, 9, "一生只爱盖可"],
+                    [10, 5, 16, 2, "YvesBraa"]
+                ]
+            ]
+        },
+        {
+            "id": 102,
+            "tournamentId": 1,
+            "teams": [
+                {"id": 3, "name": "JGB战队", "logo": ""},
+                {"id": 4, "name": " ", "logo": ""}
+            ],
+            "status": "upcoming",
+            "time": "2026-12-17T12:00:00",
+            "bestOf": 1,
+            "scores": [0, 0],
+            "detail": [
+                [
+                    [1, 0, 0, 0],
+                    [2, 0, 0, 0],
+                    [3, 0, 0, 0],
+                    [4, 0, 0, 0],
+                    [5, 0, 0, 0]
+                ],
+                []
+            ]
+        }
+    ],
+    "teams": [
+        {
+            "id": 1,
+            "name": "海神开剥了",
+            "logo": "./assets/team1.jpg",
+            "teammates": [1, 2, 3, 4, 5]
+        },
+        {
+            "id": 2,
+            "name": "雕长三万里",
+            "logo": "./assets/team2.jpg",
+            "teammates": [6, 7, 8, 9, 10]
+        },
+        {
+            "id": 3,
+            "name": "JGB战队",
+            "logo": "./assets/team3.jpg",
+            "teammates": []
+        },
+        {
+            "id": 4,
+            "name": " ",
+            "logo": "./assets/team4.jpg",
+            "teammates": []
+        }
+    ],
+    "players": [
+        {"id": 1, "nickname": "Damaiyo", "name": "", "country": "CN", "photo": "assets/default_player.png"},
+        {"id": 2, "nickname": "眼皮大王", "name": "", "country": "CN", "photo": "assets/default_player.png"},
+        {"id": 3, "nickname": "GXH", "name": "", "country": "CN", "photo": "assets/default_player.png"},
+        {"id": 4, "nickname": "利贺田LL", "name": "", "country": "CN", "photo": "assets/default_player.png"},
+        {"id": 5, "nickname": "Ayanami", "name": "", "country": "CN", "photo": "assets/default_player.png"},
+        {"id": 6, "nickname": "k1K0", "name": "", "country": "CN", "photo": "assets/default_player.png"},
+        {"id": 7, "nickname": "二月h", "name": "", "country": "CN", "photo": "assets/default_player.png"},
+        {"id": 8, "nickname": "天绝子", "name": "", "country": "CN", "photo": "assets/default_player.png"},
+        {"id": 9, "nickname": "一生只爱盖可", "name": "", "country": "CN", "photo": "assets/default_player.png"},
+        {"id": 10, "nickname": "YvesBraa", "name": "", "country": "CN", "photo": "assets/default_player.png"}
+    ]
+}
