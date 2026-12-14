@@ -392,6 +392,77 @@ function render({ tournaments, history, teams, players: profiles = [] }) {
     const line = (k, v) => `<div class="line"><b>${k}</b><span>${esc(v)}</span></div>`;
     const nick = nickOf(id);
 
+    // 全体选手的每回合数据与 Rating，用来在轴上标出平均值位置
+    const totals = {};
+    history.filter(m => m.status !== 'upcoming').forEach(m => {
+      const r = rounds(m);
+      if (!r) return;
+      m.detail?.forEach(rows => rows.forEach(row => {
+        const id = pid(row[0]);
+        const s = totals[id] ||= { k: 0, d: 0, a: 0, rounds: 0, rated: 0 };
+        s.k += row[1]; s.d += row[2]; s.a += row[3]; s.rounds += r;
+        s.rated += +rate(row, r, m.detail) * r;
+      }));
+    });
+    const totalIds = Object.keys(totals).filter(id => totals[id].rounds);
+    const meanOf = pick => totalIds.length
+      ? totalIds.reduce((n, id) => n + pick(totals[id]), 0) / totalIds.length
+      : null;
+    const avgDpr = meanOf(s => s.d / s.rounds);
+    const avgKpr = meanOf(s => s.k / s.rounds);
+    const avgApr = meanOf(s => s.a / s.rounds);
+    const avgRating = meanOf(s => s.rated / s.rounds);
+    const avgKd = meanOf(s => s.d ? s.k / s.d : s.k);
+
+    // 每回合数据：DPR / KPR / APR，与总 Rating 一起做成评分面板
+    const per = j => weight ? counted.reduce((a, x) => a + x[2][j], 0) / weight : null;
+    const kpr = per(1), dpr = per(2), apr = per(3);
+    const kdVal = played.length ? sum(1) / Math.max(sum(2), 1) : null;
+    // 等级不写死阈值，而是拿选手的值和全体平均值比：±5% 以内算「良」
+    const gradeOf = (v, avg, lower = false) => {
+      if (avg == null || !isFinite(avg) || avg === 0) return ['良', 'okay'];
+      const ratio = v / avg;
+      const good = lower ? ratio <= 0.95 : ratio >= 1.05;
+      const okay = lower ? ratio <= 1.05 : ratio >= 0.95;
+      return good ? ['优', 'good'] : okay ? ['良', 'okay'] : ['差', 'poor'];
+    };
+    const metric = (label, v, max, average, lower) => {
+      const avgMark = average == null ? ''
+        : `<i class="avg-mark" style="--avg:${Math.max(0, Math.min(100, average / max * 100)).toFixed(1)}%" title="平均 ${average.toFixed(2)}"></i>`;
+      const avgText = average == null ? '' : `<em class="avg-text">平均 ${average.toFixed(2)}</em>`;
+      if (v == null) return `<div class="metric"><b>–</b><span>${label}</span><div class="bar">${avgMark}</div><small>–</small>${avgText}</div>`;
+      const [tag, cls] = gradeOf(v, average, lower);
+      const pct = Math.max(0, Math.min(100, v / max * 100));
+      return `<div class="metric ${cls}"><b>${v.toFixed(2)}</b><span>${label}</span><div class="bar" style="--v:${pct.toFixed(1)}%">${avgMark}</div><small>${tag}</small>${avgText}</div>`;
+    };
+    const ratingNum = rating === '–' ? null : +rating;
+    const [rTag, rCls] = ratingNum == null || avgRating == null ? ['–', ''] : gradeOf(ratingNum, avgRating);
+    const arc = ratingNum == null ? 0 : Math.max(0, Math.min(1, ratingNum / 2));
+    const C = Math.PI * 100;
+    // 平均值在 Rating 弧上的位置
+    const avgArc = avgRating == null ? '' : (() => {
+      const p = Math.max(0, Math.min(1, avgRating / 2));
+      const x = 120 - 100 * Math.cos(Math.PI * p), y = 120 - 100 * Math.sin(Math.PI * p);
+      return `<circle class="gauge-avg" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4"><title>平均 ${avgRating.toFixed(2)}</title></circle>`;
+    })();
+    const ratingPanel = `<section class="panel rating-panel">
+      <label class="avg-toggle"><input type="checkbox" class="avg-check">显示平均值</label>
+      <div class="rating-gauge">
+        <svg viewBox="0 0 240 136" aria-hidden="true">
+          <path class="gauge-track" d="M 20 120 A 100 100 0 0 1 220 120"/>
+          <path class="gauge-fill ${rCls}" d="M 20 120 A 100 100 0 0 1 220 120" stroke-dasharray="${(C * arc).toFixed(1)} ${C.toFixed(1)}"/>
+          ${avgArc}
+        </svg>
+        <div class="gauge-value"><small>RATING</small><b>${ratingNum == null ? '–' : ratingNum.toFixed(2)}</b><span class="${rCls}">${rTag}</span></div>
+      </div>
+      <div class="rating-metrics">
+        ${metric('DPR', dpr, 1, avgDpr, true)}
+        ${metric('KPR', kpr, 1, avgKpr)}
+        ${metric('APR', apr, 0.5, avgApr)}
+        ${metric('K/D', kdVal, 2, avgKd)}
+      </div>
+    </section>`;
+
     const matches = mine.map(([m, i, row]) => {
       const played = m.status === 'upcoming' ? when(m.time) : m.scores[i] + ' : ' + m.scores[1 - i];
       return `<a class="vs ${m.status === 'finished' ? (m.scores[i] > m.scores[1 - i] ? 'w' : 'l') : ''}" href="match.html?id=${m.id}">
@@ -405,15 +476,65 @@ function render({ tournaments, history, teams, players: profiles = [] }) {
     // 所属战队只认启用中的队伍名册；不在任何现役队伍就是暂无战队
     const teamName = own?.name || '暂无战队';
 
+    // Rating 走势图：每场一个点，按时间先后连线
+    const chartPoints = played
+      .filter(x => rounds(x[0]))
+      .map(([m, , row]) => ({ t: new Date(m.time), v: +rate(row, rounds(m), m.detail) }))
+      .sort((a, b) => a.t - b.t);
+    const chartPanel = (() => {
+      if (!chartPoints.length) return '';
+      const W = 720, H = 240, L = 44, R = 12, T = 14, B = 30;
+      const xs = chartPoints.map(p => p.t.getTime());
+      const x0 = Math.min(...xs), x1 = Math.max(...xs);
+      const vs = chartPoints.map(p => p.v);
+      let lo = Math.floor((Math.min(...vs) - 0.06) * 10) / 10;
+      let hi = Math.ceil((Math.max(...vs) + 0.06) * 10) / 10;
+      if (hi - lo < 0.2) { hi = +(hi + 0.1).toFixed(1); lo = +(lo - 0.1).toFixed(1); }
+      const X = t => L + (x1 === x0 ? 0.5 : (t - x0) / (x1 - x0)) * (W - L - R);
+      const Y = v => T + (hi - v) / (hi - lo) * (H - T - B);
+      const levels = 4;
+      let grid = '';
+      for (let i = 0; i <= levels; i++) {
+        const v = lo + (hi - lo) * i / levels;
+        const y = Y(v);
+        grid += `<line x1="${L}" y1="${y.toFixed(1)}" x2="${W - R}" y2="${y.toFixed(1)}"/>`
+          + `<text x="${L - 6}" y="${(y + 4).toFixed(1)}" text-anchor="end">${v.toFixed(2)}</text>`;
+      }
+      const pts = chartPoints.map(p => `${X(p.t.getTime()).toFixed(1)},${Y(p.v).toFixed(1)}`).join(' ');
+      const dots = chartPoints.map(p => `<circle cx="${X(p.t.getTime()).toFixed(1)}" cy="${Y(p.v).toFixed(1)}" r="2.4"/>`).join('');
+      const step = Math.max(1, Math.ceil(chartPoints.length / 6));
+      let labels = '';
+      chartPoints.forEach((p, i) => {
+        if (i % step === 0 || i === chartPoints.length - 1) {
+          labels += `<text x="${X(p.t.getTime()).toFixed(1)}" y="${H - 8}" text-anchor="middle">${p.t.toLocaleDateString('zh-CN', { month: 'numeric', day: 'numeric' })}</text>`;
+        }
+      });
+      return `<section class="panel rating-chart">
+        <div class="chart-title">Rating 走势</div>
+        <div class="chart-wrap"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Rating 走势">
+          <g class="chart-grid">${grid}</g>
+          <polyline points="${pts}" fill="none" stroke="#7d8b9a" stroke-width="2"/>
+          <g class="chart-dots">${dots}</g>
+          <g class="chart-labels">${labels}</g>
+        </svg></div>
+      </section>`;
+    })();
+
     app.innerHTML = `<section class="panel profile"><div class="photo"><img src="${esc(photoOf(id))}" alt="" onerror="this.remove()"></div>
       <div><h1>${esc(nick)} ${code ? `<img class="flag" src="https://flagcdn.com/w40/${code}.png" alt="${code.toUpperCase()}">` : ''}</h1><p class="muted">${esc(p.name || '')}</p>
       ${line('年龄', age == null || isNaN(age) ? '–' : age + ' 岁')}${line('所属战队', teamName)}</div></section>
       <div class="tabs">${['资料', '比赛', '荣誉'].map((t, i) => `<button data-t="${i}" aria-pressed="${!i}">${t}</button>`).join('')}</div>
-      <div data-v="0" class="grid"><section><h2>${esc(nick)} 的数据</h2><div class="panel">${line('Rating', rating)}${line('出场场次', played.length)}
+      <div data-v="0" class="grid">${ratingPanel}${chartPanel}<section><h2>${esc(nick)} 的数据</h2><div class="panel">${line('Rating', rating)}${line('出场场次', played.length)}
         ${line('场均击杀', avg(1))}${line('场均死亡', avg(2))}${line('场均助攻', avg(3))}${line('K/D', played.length ? (sum(1) / Math.max(sum(2), 1)).toFixed(2) : '–')}</div></section>
         <section><h2>近期比赛</h2>${matches}</section></div>
       <div data-v="1" hidden>${matches}</div>
       <div data-v="2" class="panel" hidden>${won.map(t => `<p>🏆 ${esc(t.name)}</p>`).join('') || '<p class="muted">暂无荣誉。</p>'}</div>`;
+
+    const avgCheck = app.querySelector('.avg-check');
+    if (avgCheck) avgCheck.onchange = e => {
+      const panel = app.querySelector('.rating-panel');
+      if (panel) panel.classList.toggle('show-avg', e.target.checked);
+    };
 
     app.querySelector('.tabs').onclick = e => {
       const t = e.target.dataset.t;

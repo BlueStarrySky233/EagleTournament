@@ -148,7 +148,7 @@
             "name": " ",
             "logo": "./assets/team4.jpg",
             "enabled": true,
-            "teammates": []
+            "teammates": [8, 6]
         }
     ],
     "players": [
@@ -157,7 +157,7 @@
         {"id": 3, "nickname": "GXH", "name": "", "country": "CN", "photo": "assets/default_player.png"},
         {"id": 4, "nickname": "鱼米", "name": "", "country": "CN", "photo": "assets/default_player.png"},
         {"id": 5, "nickname": "Ayanami", "name": "", "country": "CN", "photo": "assets/default_player.png"},
-        {"id": 6, "nickname": "k1K0", "name": "", "country": "CN", "photo": "assets/default_player.png"},
+        {"id": 6, "nickname": "浩碎碎", "name": "", "country": "CN", "photo": "assets/default_player.png"},
         {"id": 7, "nickname": "二月h", "name": "", "country": "CN", "photo": "assets/default_player.png"},
         {"id": 8, "nickname": "天绝子", "name": "", "country": "CN", "photo": "assets/default_player.png"},
         {"id": 9, "nickname": "一生只爱盖可", "name": "", "country": "CN", "photo": "assets/default_player.png"},

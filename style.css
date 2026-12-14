@@ -157,7 +157,7 @@ main {
 .grid {
   display: grid;
   gap: 16px;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
 }
 
 table {
@@ -753,4 +753,253 @@ a.teamcard:focus-visible {
 
 .teamcard .lineup {
   margin-top: 24px;
+}
+
+/* 玩家详情页的评分面板（总 Rating / DPR / KPR / APR） */
+.rating-panel {
+  grid-column: 1 / -1;
+  margin: 0;
+  background: radial-gradient(ellipse at 50% 0%, #2a394d, #141d2a 72%);
+  border-color: #263447;
+  color: #e8eef6;
+}
+
+.rating-gauge {
+  position: relative;
+  width: min(260px, 100%);
+  margin: 0 auto 10px;
+}
+
+.rating-gauge svg {
+  display: block;
+  width: 100%;
+}
+
+.gauge-track,
+.gauge-fill {
+  fill: none;
+  stroke-width: 14;
+  stroke-linecap: round;
+}
+
+.gauge-track {
+  stroke: #37485e;
+}
+
+.gauge-fill {
+  stroke: #f2b134;
+}
+
+.gauge-fill.good {
+  stroke: #56d36b;
+}
+
+.gauge-fill.poor {
+  stroke: #ff7373;
+}
+
+.gauge-value {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 14px;
+  text-align: center;
+}
+
+.gauge-value small {
+  display: block;
+  font-size: .72rem;
+  letter-spacing: .16em;
+  color: #9badc6;
+}
+
+.gauge-value b {
+  display: block;
+  font-family: "Barlow Condensed", "Noto Sans SC", sans-serif;
+  font-size: 2.6rem;
+  line-height: 1.05;
+}
+
+.gauge-value span {
+  display: block;
+  font-size: .8rem;
+  font-weight: 700;
+  letter-spacing: .08em;
+  color: #f2b134;
+}
+
+.gauge-value span.good {
+  color: #56d36b;
+}
+
+.gauge-value span.poor {
+  color: #ff7373;
+}
+
+.rating-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-top: 6px;
+}
+
+@media (max-width: 560px) {
+  .rating-metrics {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.metric {
+  text-align: center;
+  color: #f2b134;
+}
+
+.metric.good {
+  color: #56d36b;
+}
+
+.metric.poor {
+  color: #ff7373;
+}
+
+.metric b {
+  display: block;
+  font-family: "Barlow Condensed", "Noto Sans SC", sans-serif;
+  font-size: 1.9rem;
+  line-height: 1.1;
+  color: #e8eef6;
+}
+
+.metric > span {
+  display: block;
+  font-size: .8rem;
+  letter-spacing: .1em;
+  color: #9badc6;
+}
+
+.metric .bar {
+  position: relative;
+  height: 4px;
+  margin: 8px 0 6px;
+  border-radius: 2px;
+  background: #37485e;
+}
+
+.metric .bar .avg-mark {
+  display: none;
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  left: var(--avg, 0%);
+  width: 2px;
+  margin-left: -1px;
+  border-radius: 1px;
+  background: #fff;
+}
+
+.rating-panel.show-avg .metric .bar .avg-mark {
+  display: block;
+}
+
+.rating-panel .avg-text {
+  display: none;
+  margin-top: 2px;
+  font-style: normal;
+  font-size: .68rem;
+  color: #9badc6;
+}
+
+.rating-panel.show-avg .avg-text {
+  display: block;
+}
+
+.gauge-avg {
+  display: none;
+  fill: #fff;
+  stroke: #141d2a;
+  stroke-width: 2;
+}
+
+.rating-panel.show-avg .gauge-avg {
+  display: block;
+}
+
+.avg-toggle {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 6px;
+  font-size: .8rem;
+  color: #9badc6;
+  cursor: pointer;
+  user-select: none;
+}
+
+.avg-toggle input[type=checkbox] {
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  accent-color: #f2b134;
+}
+
+.metric .bar::before {
+  content: "";
+  display: block;
+  height: 100%;
+  width: var(--v, 0%);
+  border-radius: 2px;
+  background: currentColor;
+}
+
+.metric small {
+  display: block;
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: .08em;
+}
+
+/* 玩家详情页的 Rating 走势图 */
+.rating-chart {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.chart-title {
+  font-family: "Barlow Condensed", "Noto Sans SC", sans-serif;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+
+.chart-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.chart-wrap svg {
+  display: block;
+  width: 100%;
+  min-width: 420px;
+  height: auto;
+  background: #e9edf2;
+  border-radius: 8px;
+}
+
+.chart-wrap text {
+  font-family: "Barlow Condensed", "Noto Sans SC", sans-serif;
+  font-size: 11px;
+  fill: #5a6675;
+}
+
+.chart-wrap .chart-grid line {
+  stroke: #cfd6de;
+  stroke-width: 1;
+}
+
+.chart-wrap .chart-dots circle {
+  fill: #7d8b9a;
 }
