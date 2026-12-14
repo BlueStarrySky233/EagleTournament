@@ -148,22 +148,24 @@
             "name": " ",
             "logo": "./assets/team4.jpg",
             "enabled": true,
-            "teammates": [8, 6]
+            "teammates": [8, 6, 14, 15, 4]
         }
     ],
     "players": [
-        {"id": 1, "nickname": "后藤独", "name": "Guangyao Huang", "country": "CN", "photo": "assets/player_1.png"},
-        {"id": 2, "nickname": "EYEL1D ", "name": "Haonan Lu", "country": "CN", "photo": "assets/default_player.png"},
-        {"id": 3, "nickname": "GXH", "name": "", "country": "CN", "photo": "assets/default_player.png"},
-        {"id": 4, "nickname": "鱼米", "name": "", "country": "CN", "photo": "assets/default_player.png"},
-        {"id": 5, "nickname": "Ayanami", "name": "", "country": "CN", "photo": "assets/default_player.png"},
-        {"id": 6, "nickname": "浩碎碎", "name": "", "country": "CN", "photo": "assets/default_player.png"},
-        {"id": 7, "nickname": "二月h", "name": "Yuhang Xiao", "country": "CN", "photo": "assets/default_player.png"},
-        {"id": 8, "nickname": "天绝子", "name": "Zihao Liu", "country": "CN", "photo": "assets/default_player.png"},
-        {"id": 9, "nickname": "一生只爱盖可", "name": "Zilun Wang", "country": "CN", "photo": "assets/default_player.png"},
-        {"id": 10, "nickname": "YvesBraa", "name": "Yifu Wan", "country": "CN", "photo": "assets/default_player.png"},
-        {"id": 11, "nickname": "雪乃", "name": "", "country": "CN", "photo": "assets/default_player.png"},
-        {"id": 12, "nickname": "RH", "name": "", "country": "CN", "photo": "assets/default_player.png"},
-        {"id": 13, "nickname": "朱莉", "name": "", "country": "CN", "photo": "assets/default_player.png"}
+        {"id": 1, "nickname": "后藤独", "name": "", "country": "CN"},
+        {"id": 2, "nickname": "EYEL1D ", "name": "", "country": "CN"},
+        {"id": 3, "nickname": "GXH", "name": "", "country": "CN"},
+        {"id": 4, "nickname": "鱼米M1", "name": "", "country": "CN"},
+        {"id": 5, "nickname": "Ayanami", "name": "", "country": "CN"},
+        {"id": 6, "nickname": "浩碎碎", "name": "", "country": "CN"},
+        {"id": 7, "nickname": "二月h", "name": "", "country": "CN"},
+        {"id": 8, "nickname": "天绝子", "name": "", "country": "CN"},
+        {"id": 9, "nickname": "一生只爱盖可", "name": "", "country": "CN"},
+        {"id": 10, "nickname": "YvesBraa", "name": "", "country": "CN"},
+        {"id": 11, "nickname": "雪乃", "name": "", "country": "CN"},
+        {"id": 12, "nickname": "RH", "name": "", "country": "CN"},
+        {"id": 13, "nickname": "朱莉", "name": "", "country": "CN"},
+        {"id": 14, "nickname": "废弃账号渣", "name": "", "country": "CN"},
+        {"id": 15, "nickname": "小鱼儿游啊游", "name": "", "country": "CN"}
     ]
 }

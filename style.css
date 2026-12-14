@@ -421,6 +421,15 @@ input {
   background-position: center;
 }
 
+a.event-body {
+  text-decoration: none;
+}
+
+a.event-body:focus-visible {
+  outline: 3px solid #f2b134;
+  outline-offset: -3px;
+}
+
 .champion {
   flex: 1;
   display: flex;
@@ -543,11 +552,28 @@ input {
   vertical-align: middle;
 }
 
+/* 选手位置统一展示所属队伍的队标；无图或加载失败时显示首字占位 */
 .photo {
   position: relative;
+  display: grid;
+  place-items: center;
   flex: 0 0 96px;
-  background: radial-gradient(circle at 50% 42%, var(--line) 24px, #0000 25px),
-    radial-gradient(ellipse at 50% 108%, var(--line) 46px, #0000 47px);
+  background: var(--line);
+  overflow: hidden;
+  border-radius: 50%;
+  font-weight: 700;
+  font-size: 2rem;
+  line-height: 1;
+  color: var(--muted);
+}
+
+.badge-fallback {
+  user-select: none;
+  font-size: 50px;
+}
+
+.photo:has(img) .badge-fallback {
+  display: none;
 }
 
 .photo img {
@@ -555,13 +581,19 @@ input {
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  object-position: top;
+  object-fit: contain;
+  object-position: center;
   background: var(--panel);
 }
 
 [hidden] {
   display: none !important;
+}
+
+.card .photo {
+  height: 96px;
+  align-self: center;
+  margin-right: 4px;
 }
 
 a.card {
@@ -580,8 +612,10 @@ a.card:hover {
 }
 
 .profile .photo {
-  flex: 0 0 220px;
-  min-height: 260px;
+  flex: 0 0 200px;
+  aspect-ratio: 1;
+  align-self: flex-start;
+  font-size: 4.5rem;
 }
 
 .profile > div:last-child {
@@ -668,10 +702,10 @@ a.card:hover {
 }
 
 .lineup figure {
-  flex: 0 1 28%;
-  max-width: 150px;
+  flex: 0 1 20%;
+  max-width: 96px;
   min-width: 0;
-  margin: 0 -4%;
+  margin: 0;
 }
 
 .lineup a {
@@ -679,13 +713,13 @@ a.card:hover {
 }
 
 .lineup .photo {
-  aspect-ratio: 3/4;
+  aspect-ratio: 1;
 }
 
 .lineup .photo img {
   background: none;
   object-fit: contain;
-  object-position: bottom;
+  object-position: center;
   filter: drop-shadow(0 0 4px #0008);
 }
 

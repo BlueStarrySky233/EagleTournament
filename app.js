@@ -4,9 +4,6 @@ const app = document.getElementById('app');
 // data.json 中每名选手 id 之后的三个数字，依次为击杀、死亡、助攻
 const STATS = ['K', 'D', 'A'];
 
-// 选手没有单独设置头像时，统一用这张占位图
-const DEFAULT_PHOTO = 'assets/default_player.png';
-
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const when = s => new Date(s).toLocaleString('zh-CN', { dateStyle: 'medium', timeStyle: 'short' });
 
@@ -59,7 +56,19 @@ function render({ tournaments, history, teams, players: profiles = [] }) {
     return hit ? hit.id : ref;
   };
   const nickOf = ref => byId.get(pid(ref))?.nickname || String(ref);
-  const photoOf = ref => byId.get(pid(ref))?.photo || DEFAULT_PHOTO;
+  // 选手位置只显示当前现役队伍的队标，不回退到历史队伍；缺少队标时显示队名首字，无现役队伍显示占位符
+  const badgeOf = ref => {
+    const id = pid(ref);
+    const own = teams.find(t => membersOf(t).includes(id));
+    return { logo: own?.logo || '', name: own?.name || '' };
+  };
+  const initialOf = name => [...String(name || '').trim()][0] || '?';
+  const badge = ref => {
+    const b = badgeOf(ref);
+    return `<div class="photo"><span class="badge-fallback" aria-hidden="true">${esc(initialOf(b.name))}</span>${b.logo
+      ? `<img src="${esc(b.logo)}" alt="" onerror="this.remove()">`
+      : ''}</div>`;
+  };
   // 一场比赛的选手行：[选手 id, K, D, A]，第 5 项是当时用的名字，用来还原更名前的比赛
   const nameOf = row => (row?.[4] ? String(row[4]) : nickOf(row?.[0]));
   const link = id => `player.html?p=${encodeURIComponent(id)}`;
@@ -106,10 +115,10 @@ function render({ tournaments, history, teams, players: profiles = [] }) {
     ? `<img src="${t.logo}" alt="" onerror="this.replaceWith('${esc([...t.name][0])}')">`
     : esc([...t.name][0])}</div>`;
 
-  // 队员头像横排，每个头像链到自己的页面
+  // 队员的队标横排，每个队标链到对应选手页面
   const lineupOf = team => {
     const ids = team.teammates || [];
-    return `<div class="lineup">${ids.map(id => `<figure><a href="${link(id)}" title="${esc(nickOf(id))}" aria-label="${esc(nickOf(id))}"><div class="photo"><img src="${esc(photoOf(id))}" alt="" onerror="this.remove()"></div></a></figure>`).join('')}</div>`;
+    return `<div class="lineup">${ids.map(id => `<figure><a href="${link(id)}" title="${esc(nickOf(id))}" aria-label="${esc(nickOf(id))}">${badge(id)}</a></figure>`).join('')}</div>`;
   };
 
   const score = m => `<div class="score">${[0, 'mid', 1].map(i => i === 'mid'
@@ -194,15 +203,19 @@ function render({ tournaments, history, teams, players: profiles = [] }) {
       ? ` style="background-image:linear-gradient(rgba(9,14,24,.3),rgba(9,14,24,.52)),url('${esc(bg)}');background-size:cover;background-position:center"`
       : '';
     const centre = champion
-      ? `<div class="champion"><div class="champ-inner"><span class="label" style="font-size: 20px;">冠军</span><div class="team">${backdrop(champion)}<h2 style="top: -100px">${esc(champion.name)}</h2>${lineupOf({ teammates: rosterOf(champion, t.id) })}</div></div></div>`
+      ? `<div class="champion"><div class="champ-inner"><span class="label" style="font-size: 20px;">冠军</span><div class="team">${backdrop(champion)}<h2 style="top: -100px">${esc(champion.name)}</h2></div></div></div>`
       : `<div class="champion"><div class="champ-inner"><span class="label" style="font-size: 20px;">状态</span><h2 style="font-size: 50px;">${esc(STATUS_LABEL[st] || st || '待定')}</h2></div></div>`;
+    const href = `matches.html?tournament=${t.id}`;
+    const body = `<h1 style="font-size: 60px;">${esc(t.name)}</h1><p style="font-size: 20px;">${esc(span(t))}</p>${centre}`;
+    // 赛事列表页整块 event-body 都可点击进入详情；详情页自身保持非链接容器
+    const eventBody = detail
+      ? `<div class="event-body"${bgStyle}>${body}</div>`
+      : `<a class="event-body" href="${href}"${bgStyle}>${body}</a>`;
     return `<section class="hero event">
-      <div class="event-body"${bgStyle}>
-        <h1 style="font-size: 60px;">${esc(t.name)}</h1><p style="font-size: 20px;">${esc(span(t))}</p>${centre}
-      </div>
+      ${eventBody}
       <div class="herometa">${prize(t)}${detail
         ? '<a href="tournaments.html">返回赛事列表</a>'
-        : `<a href="matches.html?tournament=${t.id}">查看比赛</a>`}</div></section>`;
+        : `<a href="${href}">查看比赛</a>`}</div></section>`;
   };
 
   if (page === 'home') {
@@ -235,7 +248,7 @@ function render({ tournaments, history, teams, players: profiles = [] }) {
         : (m.bestOf || 1) === 1 ? (m.status === 'upcoming' ? 0 : m.scores[i]) : m.scores[i];
 
       hero = `<section class="hero"><h1>${esc(tour(m.tournamentId))}</h1><p>${esc(m.stage || '')}</p>
-        <div class="versus">${[0, 1].map(i => `<div class="team t${i}">${backdrop(sideRef(m, i))}<h2>${esc(sideRef(m, i).name)}</h2>${lineup(i)}</div>`).join('')}
+        <div class="versus">${[0, 1].map(i => `<div class="team t${i}">${backdrop(sideRef(m, i))}<h2>${esc(sideRef(m, i).name)}</h2></div>`).join('')}
         <a class="centre" href="match.html?id=${m.id}">${maps(0)}<div><span class="${m.status === 'playing' ? 'live' : ''}">${{ playing: 'LIVE', upcoming: '即将开始', finished: '已结束' }[m.status]}</span>
         <div class="num">${m.status === 'upcoming' ? 'vs' : series(0) + ':' + series(1)}</div><small>${when(m.time)}</small></div>${maps(1)}</a></div>
         <div class="herotabs"><a href="tournaments.html">概览</a><a href="matches.html">比赛</a><a href="matches.html?status=finished">赛果</a><a href="players.html?view=stats">数据</a></div></section>`;
@@ -248,12 +261,10 @@ function render({ tournaments, history, teams, players: profiles = [] }) {
 
     if (live.length) setTimeout(() => location.reload(), 30000);
   } else if (page === 'teams' || page === 'team') {
-    const photo = id => `<div class="photo"><img src="${esc(photoOf(id))}" alt="" onerror="this.remove()"></div>`;
-
     const banner = t => `<div class="backdrop" aria-hidden="true">${t.logo
       ? `<img src="${t.logo}" alt="" onerror="this.replaceWith('${esc([...t.name][0])}')">`
       : esc([...t.name][0])}</div>
-      <h2>${esc(t.name)}</h2><p>${record(t.id)}</p><div class="lineup${page === 'team' ? ' lineup_team' : ''}">${membersOf(t).map(id => `<figure title="${esc(nickOf(id))}">${photo(id)}</figure>`).join('')}</div>`;
+      <h2>${esc(t.name)}</h2><p>${record(t.id)}</p><div class="lineup${page === 'team' ? ' lineup_team' : ''}">${membersOf(t).map(id => `<figure style="opacity:0">${badge(id)}</figure>`).join('')}</div>`;
 
     if (page === 'teams') {
       app.innerHTML = '<h1>战队</h1><div class="teamgrid">'
@@ -286,7 +297,7 @@ function render({ tournaments, history, teams, players: profiles = [] }) {
     });
 
     app.innerHTML = `<p><a href="teams.html">返回战队列表</a></p><section class="teamcard c${teams.indexOf(t) % 2}">${banner(t)}</section>
-      <h2>队员</h2><div class="cards">${membersOf(t).map(id => `<a class="card" href="${link(id)}"><div><h2>${esc(nickOf(id))}</h2><p>${esc(byId.get(id)?.name || '')}</p></div>${photo(id)}</a>`).join('')}</div>
+      <h2>队员</h2><div class="cards">${membersOf(t).map(id => `<a class="card" href="${link(id)}"><div><h2>${esc(nickOf(id))}</h2><p>${esc(byId.get(id)?.name || '')}</p></div>${badge(id)}</a>`).join('')}</div>
       <h2>战队数据</h2><div class="panel"><table><tr><th>选手</th><th>K</th><th>D</th><th>A</th><th>K/D</th><th>Rating</th></tr>
       ${stats.map(p => `<tr><td><a href="${link(p.id)}">${esc(p.name)}</a></td><td>${p.k}</td><td>${p.d}</td><td>${p.a}</td><td>${kd(p.k, p.d)}</td><td>${p.rating}</td></tr>`).join('')}</table></div>
       <h2>比赛</h2>${games.map(row).join('') || '<p class="muted">暂无比赛。</p>'}`;
@@ -520,9 +531,9 @@ function render({ tournaments, history, teams, players: profiles = [] }) {
       </section>`;
     })();
 
-    app.innerHTML = `<section class="panel profile"><div class="photo"><img src="${esc(photoOf(id))}" alt="" onerror="this.remove()"></div>
+    app.innerHTML = `<section class="panel profile">${badge(id)}
       <div><h1>${esc(nick)} ${code ? `<img class="flag" src="https://flagcdn.com/w40/${code}.png" alt="${code.toUpperCase()}">` : ''}</h1><p class="muted">${esc(p.name || '')}</p>
-      ${line('年龄', age == null || isNaN(age) ? '–' : age + ' 岁')}${line('所属战队', teamName)}</div></section>
+      ${age != null ? line('年龄', age == null || isNaN(age) ? '–' : age + ' 岁') : ""}${line('所属战队', teamName)}</div></section>
       <div class="tabs">${['资料', '比赛', '荣誉'].map((t, i) => `<button data-t="${i}" aria-pressed="${!i}">${t}</button>`).join('')}</div>
       <div data-v="0" class="grid">${ratingPanel}${chartPanel}<section><h2>${esc(nick)} 的数据</h2><div class="panel">${line('Rating', rating)}${line('出场场次', played.length)}
         ${line('场均击杀', avg(1))}${line('场均死亡', avg(2))}${line('场均助攻', avg(3))}${line('K/D', played.length ? (sum(1) / Math.max(sum(2), 1)).toFixed(2) : '–')}</div></section>
@@ -551,7 +562,7 @@ function render({ tournaments, history, teams, players: profiles = [] }) {
       const p = byId.get(id) || {};
       const code = /^[a-z]{2}$/i.test(p.country) ? p.country.toUpperCase() : '';
       return `<a class="card" href="${link(id)}"><div><h2>${esc(nickOf(id))}</h2><p>${esc(p.name || '')}</p><p>${code ? `<img class="flag" src="https://flagcdn.com/w40/${code.toLowerCase()}.png" alt=""> ${esc(regions.of(code))}` : ''}</p></div>
-        <div class="photo"><img src="${esc(photoOf(id))}" alt="" onerror="this.remove()"></div></a>`;
+        ${badge(id)}</a>`;
     };
 
     app.innerHTML = '<h1>选手</h1><p><a href="players.html?view=stats">查看数据表</a></p><input type="search" placeholder="搜索选手" aria-label="搜索选手"><div class="cards"></div>';
