@@ -219,7 +219,7 @@ input {
 
 .row {
   display: grid;
-  grid-template-columns: 1fr 60px 1fr 180px 40px;
+  grid-template-columns: 1fr 60px 1fr 120px 170px 40px;
   gap: 12px;
   align-items: center;
   text-align: center;
@@ -303,7 +303,7 @@ input {
 }
 
 .hero {
-  background: linear-gradient(105deg, #0d3f6b, #1d2748 50%, #7a4a0c);
+  background: linear-gradient(105deg, #0d3f6b, #301d48 50%, #8d2525);
   color: #fff;
   border-radius: 10px;
   overflow: hidden;
@@ -400,6 +400,91 @@ input {
 
 .herotabs a:hover {
   background: #3b4452;
+}
+
+/* 赛事页的 hero 卡片：中间放冠军或状态，底部栏始终贴底 */
+.event {
+  display: flex;
+  flex-direction: column;
+  min-height: 590px;
+  margin-bottom: 16px;
+  background: none;
+}
+
+/* 背景图只铺在内容区，底栏在它外面，不压图 */
+.event-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(105deg, #0d3f6b, #1d2748 50%, #7a4a0c);
+  background-size: cover;
+  background-position: center;
+}
+
+.champion {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+}
+
+/* 没有冠军块时，状态文字在剩余空间里垂直居中 */
+.champion .champ-inner:not(:has(.team)) {
+  justify-content: center;
+}
+
+.champ-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(520px, 100%);
+}
+
+.champion .label {
+  display: block;
+  font-size: .8rem;
+  letter-spacing: .14em;
+  opacity: .72;
+}
+
+.champ-inner > h2 {
+  margin: 4px 0 0;
+  font-size: 2rem;
+}
+
+/* 冠军块沿用首页 hero 的队伍排版：队标垫底、队名在上、头像在下 */
+.champion .team {
+  width: 100%;
+  margin-top: auto;
+}
+
+.champion .team h2 {
+  margin: 0;
+  font-size: 2rem;
+  top: 0;
+}
+
+.champion .team .backdrop {
+  top: -50px;
+  bottom: 0;
+}
+
+.champion .team .backdrop img {
+  height: 200px;
+}
+
+.herometa {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 24px;
+  margin-top: auto;
+  background: #2c333d;
+  padding: 12px 16px;
+}
+
+.herometa a {
+  color: #fff;
 }
 
 @media (max-width: 700px) {
@@ -584,7 +669,7 @@ a.card:hover {
 
 .lineup figure {
   flex: 0 1 28%;
-  max-width: 110px;
+  max-width: 150px;
   min-width: 0;
   margin: 0 -4%;
 }
@@ -626,6 +711,7 @@ a.card:hover {
 .team .backdrop {
   top: -48px;
   bottom: 48px;
+  height: 200px;
 }
 
 .teamgrid {

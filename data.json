@@ -2,19 +2,23 @@
     "tournaments": [
         {
             "id": 1,
-            "name": "第一届瑞得福福瑞杯",
+            "name": "第一届福瑞杯邀⁠请赛",
             "startDate": "2026-03-12T18:00:00",
             "endDate": "2026-03-12T18:35:00",
-            "status": "已结束",
-            "winningTeam": 1
+            "status": "finished",
+            "winningTeam": 1,
+            "background": "",
+            "prize": ""
         },
         {
             "id": 2,
-            "name": "第二届瑞得福福瑞杯",
-            "startDate": "2026-12-17T10:00:00",
-            "endDate": "2026-12-17T18:00:00",
-            "status": "即将开始",
-            "winningTeam": 0
+            "name": "第二届福瑞杯邀⁠请赛",
+            "startDate": "2026-12-19T10:00:00",
+            "endDate": "2026-12-19T18:00:00",
+            "status": "upcoming",
+            "winningTeam": 0,
+            "background": "assets/tournament_2.png",
+            "prize": ""
         }
     ],
     "history": [
@@ -53,11 +57,11 @@
             "id": 102,
             "tournamentId": 2,
             "teams": [
-                {"id": 3, "name": "JGB战队", "logo": ""},
+                {"id": 3, "name": "JBG战队", "logo": ""},
                 {"id": 4, "name": " ", "logo": ""}
             ],
             "status": "upcoming",
-            "time": "2026-12-17T12:00:00",
+            "time": "2026-12-19T12:00:00",
             "bestOf": 3,
             "scores": [0, 0],
             "detail": [
@@ -132,7 +136,7 @@
         },
         {
             "id": 3,
-            "name": "JGB战队",
+            "name": "JBG战队",
             "logo": "./assets/team3.jpg",
             "teammates": [1, 2, 11, 12, 13]
         },
