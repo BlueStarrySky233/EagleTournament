@@ -2,11 +2,19 @@
     "tournaments": [
         {
             "id": 1,
-            "name": "福瑞杯",
+            "name": "第一届瑞得福福瑞杯",
             "startDate": "2026-03-12T18:00:00",
             "endDate": "2026-03-12T18:35:00",
             "status": "已结束",
             "winningTeam": 1
+        },
+        {
+            "id": 2,
+            "name": "第二届瑞得福福瑞杯",
+            "startDate": "2026-12-17T10:00:00",
+            "endDate": "2026-12-17T18:00:00",
+            "status": "即将开始",
+            "winningTeam": 0
         }
     ],
     "history": [
@@ -43,25 +51,70 @@
         },
         {
             "id": 102,
-            "tournamentId": 1,
+            "tournamentId": 2,
             "teams": [
                 {"id": 3, "name": "JGB战队", "logo": ""},
                 {"id": 4, "name": " ", "logo": ""}
             ],
             "status": "upcoming",
             "time": "2026-12-17T12:00:00",
-            "bestOf": 1,
+            "bestOf": 3,
             "scores": [0, 0],
             "detail": [
                 [
                     [1, 0, 0, 0],
                     [2, 0, 0, 0],
-                    [3, 0, 0, 0],
-                    [4, 0, 0, 0],
-                    [5, 0, 0, 0]
+                    [11, 0, 0, 0],
+                    [12, 0, 0, 0],
+                    [13, 0, 0, 0]
                 ],
                 []
-            ]
+            ],
+            "maps": [
+                { 
+                    "name": "图 1", 
+                    "scores": [0, 0],
+                    "detail": [
+                        [
+                            [1, 0, 0, 0],
+                            [2, 0, 0, 0],
+                            [11, 0, 0, 0],
+                            [12, 0, 0, 0],
+                            [13, 0, 0, 0]
+                        ],
+                        []
+                    ] 
+                }, 
+                { 
+                    "name": "图 2", 
+                    "scores": [0, 0],
+                    "detail": [
+                        [
+                            [1, 0, 0, 0],
+                            [2, 0, 0, 0],
+                            [11, 0, 0, 0],
+                            [12, 0, 0, 0],
+                            [13, 0, 0, 0]
+                        ],
+                        []
+                    ] 
+                }, 
+                { 
+                    "name": "图 3", 
+                    "scores": [0, 0],
+                    "detail": [
+                        [
+                            [1, 0, 0, 0],
+                            [2, 0, 0, 0],
+                            [11, 0, 0, 0],
+                            [12, 0, 0, 0],
+                            [13, 0, 0, 0]
+                        ],
+                        []
+                    ] 
+                }
+            ] 
+            
         }
     ],
     "teams": [
@@ -81,7 +134,7 @@
             "id": 3,
             "name": "JGB战队",
             "logo": "./assets/team3.jpg",
-            "teammates": []
+            "teammates": [1, 2, 11, 12, 13]
         },
         {
             "id": 4,
@@ -91,15 +144,18 @@
         }
     ],
     "players": [
-        {"id": 1, "nickname": "Damaiyo", "name": "", "country": "CN", "photo": "assets/default_player.png"},
-        {"id": 2, "nickname": "眼皮大王", "name": "", "country": "CN", "photo": "assets/default_player.png"},
+        {"id": 1, "nickname": "后藤独", "name": "", "country": "CN", "photo": "assets/default_player.png"},
+        {"id": 2, "nickname": "EYEL1D ", "name": "", "country": "CN", "photo": "assets/default_player.png"},
         {"id": 3, "nickname": "GXH", "name": "", "country": "CN", "photo": "assets/default_player.png"},
-        {"id": 4, "nickname": "利贺田LL", "name": "", "country": "CN", "photo": "assets/default_player.png"},
+        {"id": 4, "nickname": "鱼米", "name": "", "country": "CN", "photo": "assets/default_player.png"},
         {"id": 5, "nickname": "Ayanami", "name": "", "country": "CN", "photo": "assets/default_player.png"},
         {"id": 6, "nickname": "k1K0", "name": "", "country": "CN", "photo": "assets/default_player.png"},
         {"id": 7, "nickname": "二月h", "name": "", "country": "CN", "photo": "assets/default_player.png"},
         {"id": 8, "nickname": "天绝子", "name": "", "country": "CN", "photo": "assets/default_player.png"},
         {"id": 9, "nickname": "一生只爱盖可", "name": "", "country": "CN", "photo": "assets/default_player.png"},
-        {"id": 10, "nickname": "YvesBraa", "name": "", "country": "CN", "photo": "assets/default_player.png"}
+        {"id": 10, "nickname": "YvesBraa", "name": "", "country": "CN", "photo": "assets/default_player.png"},
+        {"id": 11, "nickname": "雪乃", "name": "", "country": "CN", "photo": "assets/default_player.png"},
+        {"id": 12, "nickname": "RH", "name": "", "country": "CN", "photo": "assets/default_player.png"},
+        {"id": 13, "nickname": "朱莉", "name": "", "country": "CN", "photo": "assets/default_player.png"}
     ]
 }
