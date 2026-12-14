@@ -63,7 +63,9 @@ function render({ tournaments, history, teams, players: profiles = [] }) {
   // 一场比赛的选手行：[选手 id, K, D, A]，第 5 项是当时用的名字，用来还原更名前的比赛
   const nameOf = row => (row?.[4] ? String(row[4]) : nickOf(row?.[0]));
   const link = id => `player.html?p=${encodeURIComponent(id)}`;
-  const membersOf = t => (t?.teammates || []).map(pid);
+  // 队伍启用了（enabled 不为 false）才把名册上的选手算作现役队员
+  const isEnabled = t => t?.enabled !== false;
+  const membersOf = t => (isEnabled(t) ? (t?.teammates || []).map(pid) : []);
 
   // 历史比赛里的队伍取自比赛自身携带的快照，不再回查当前战队表：
   // 队伍改名、解散，或选手事后换队，都不会改写当时的对阵与统计。
@@ -157,15 +159,15 @@ function render({ tournaments, history, teams, players: profiles = [] }) {
     }
     return null;
   };
-  // 队伍的阵容：优先当前名册，队伍解散了就从这届比赛的数据里找当时上场的人
+  // 队伍的阵容：先从这届比赛的明细里找当时上场的人，找不到再退回当前名册
   const rosterOf = (team, tid) => {
-    if (team.teammates?.length) return team.teammates;
     const ids = new Set();
     history.filter(m => m.tournamentId === tid).forEach(m => {
       const i = sideAt(m, team.id);
       if (i >= 0) (m.detail?.[i] || []).forEach(row => ids.add(pid(row[0])));
     });
-    return [...ids];
+    if (ids.size) return [...ids];
+    return membersOf(team);
   };
   const day = d => d.toLocaleDateString('zh-CN', { dateStyle: 'medium' });
   const clock = d => d.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' });
@@ -213,10 +215,11 @@ function render({ tournaments, history, teams, players: profiles = [] }) {
 
     let hero = '';
     if (m) {
-      // 阵容：队伍有当前名册就用名册，否则用这场比赛 detail 里的名单
+      // 阵容：有比赛明细就用当时的名单；没有才退回当前名册
       const lineup = i => {
         const side = sideRef(m, i);
-        const ids = side.teammates?.length ? side.teammates : (m.detail?.[i] || []).map(row => pid(row[0]));
+        const fromDetail = (m.detail?.[i] || []).map(row => pid(row[0]));
+        const ids = fromDetail.length ? fromDetail : membersOf(side);
         return lineupOf({ teammates: ids });
       };
 
@@ -254,7 +257,7 @@ function render({ tournaments, history, teams, players: profiles = [] }) {
 
     if (page === 'teams') {
       app.innerHTML = '<h1>战队</h1><div class="teamgrid">'
-        + teams.map((t, i) => `<a class="teamcard c${i % 2}" href="team.html?id=${t.id}">${banner(t)}</a>`).join('')
+        + teams.filter(isEnabled).map((t, i) => `<a class="teamcard c${i % 2}" href="team.html?id=${t.id}">${banner(t)}</a>`).join('')
         + '</div>';
       return;
     }
@@ -334,7 +337,7 @@ function render({ tournaments, history, teams, players: profiles = [] }) {
         const r = n ? total(m.maps[n - 1].scores) : rounds(m);
         const detail = views[n].detail?.[i] || [];
         const rows = pending
-          ? (detail.length ? detail : (t.teammates || []).map(id => [id]))
+          ? (detail.length ? detail : membersOf(t).map(id => [id]))
           : [...detail].sort((a, b) => rate(b, r, views[n].detail) - rate(a, r, views[n].detail));
         return `<div class="panel"><table class="stats"><tr><th>${logo(t)} ${esc(t.name)}</th><th>K</th><th>D</th><th>A</th><th>K/D</th><th>Rating</th></tr>
           ${rows.map(row => {
@@ -399,8 +402,8 @@ function render({ tournaments, history, teams, players: profiles = [] }) {
     // 荣誉按当时所在的队伍认定：换队后旧队赢下的冠军仍然算这名选手的
     const won = tournaments.filter(t => mine.some(([m, i]) => m.tournamentId === t.id && sideId(m, i) === t.winningTeam));
 
-    // 所属战队显示当前名册；已离队的人回退到最近一次出场的队伍
-    const teamName = own?.name || (mine.length ? sideRef(mine[0][0], mine[0][1]).name : '暂无战队');
+    // 所属战队只认启用中的队伍名册；不在任何现役队伍就是暂无战队
+    const teamName = own?.name || '暂无战队';
 
     app.innerHTML = `<section class="panel profile"><div class="photo"><img src="${esc(photoOf(id))}" alt="" onerror="this.remove()"></div>
       <div><h1>${esc(nick)} ${code ? `<img class="flag" src="https://flagcdn.com/w40/${code}.png" alt="${code.toUpperCase()}">` : ''}</h1><p class="muted">${esc(p.name || '')}</p>
@@ -443,9 +446,14 @@ function render({ tournaments, history, teams, players: profiles = [] }) {
     draw('');
   } else {
     const players = {};
-    const blank = (id, teamName) => ({ id, name: nickOf(id), team: teamName, v: [0, 0, 0], games: 0, rated: 0, weight: 0 });
+    const blank = (id, teamName, teamId) => ({ id, name: nickOf(id), team: teamName, teamId, v: [0, 0, 0], games: 0, rated: 0, weight: 0 });
     const roster = id => teams.find(t => membersOf(t).includes(id));
-    teams.forEach(t => membersOf(t).forEach(id => players[id] = blank(id, t.name)));
+    // 已禁用的队伍不出现在选手数据表的战队列里
+    const teamLabel = p => {
+      const t = teams.find(x => x.id === p.teamId);
+      return t && !isEnabled(t) ? '–' : p.team;
+    };
+    teams.forEach(t => membersOf(t).forEach(id => players[id] = blank(id, t.name, t.id)));
 
     // 按时间正序遍历，选手换队后表里显示的是最近一次出场所属的队伍
     // 未开赛的比赛没有数据，不参与统计
@@ -458,10 +466,14 @@ function render({ tournaments, history, teams, players: profiles = [] }) {
         const rates = new Map(r ? (m.detail?.flat() || []).map(row => [row, +rate(row, r, m.detail)]) : []);
         m.detail?.forEach((rows, i) => {
           const current = sideRef(m, i).name;
+          const currentId = sideId(m, i);
           rows.forEach(row => {
             const id = pid(row[0]);
-            const p = players[id] ||= blank(id, roster(id)?.name || current);
-            if (!roster(id)) p.team = current;
+            const p = players[id] ||= blank(id, roster(id)?.name || current, roster(id)?.id ?? currentId);
+            if (!roster(id)) {
+              p.team = current;
+              p.teamId = currentId;
+            }
             p.games++;
             row.slice(1, 4).forEach((x, j) => p.v[j] += x);
             if (r) {
@@ -489,7 +501,7 @@ function render({ tournaments, history, teams, players: profiles = [] }) {
         .filter(p => (p.name + p.team).toLowerCase().includes(query))
         .sort((a, b) => (parseFloat(vals(b)[sort]) || 0) - (parseFloat(vals(a)[sort]) || 0));
       box.innerHTML = `<table><tr><th>选手</th><th>战队</th>${cols.map((c, i) => `<th><button data-i="${i}">${c}${i === sort ? ' ▼' : ''}</button></th>`).join('')}</tr>
-        ${list.map(p => `<tr><td><a href="${link(p.id)}">${esc(p.name)}</a></td><td>${esc(p.team)}</td>${vals(p).map(x => `<td>${x}</td>`).join('')}</tr>`).join('')}</table>${list.length ? '' : '<p>没有匹配的选手。</p>'}`;
+        ${list.map(p => `<tr><td><a href="${link(p.id)}">${esc(p.name)}</a></td><td>${esc(teamLabel(p))}</td>${vals(p).map(x => `<td>${x}</td>`).join('')}</tr>`).join('')}</table>${list.length ? '' : '<p>没有匹配的选手。</p>'}`;
     };
 
     app.querySelector('input').oninput = e => {

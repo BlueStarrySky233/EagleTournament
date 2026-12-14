@@ -126,29 +126,33 @@
             "id": 1,
             "name": "海神开剥了",
             "logo": "./assets/team1.jpg",
+            "enabled": false,
             "teammates": [1, 2, 3, 4, 5]
         },
         {
             "id": 2,
             "name": "雕长三万里",
             "logo": "./assets/team2.jpg",
+            "enabled": false,
             "teammates": [6, 7, 8, 9, 10]
         },
         {
             "id": 3,
             "name": "JBG战队",
             "logo": "./assets/team3.jpg",
+            "enabled": true,
             "teammates": [1, 2, 11, 12, 13]
         },
         {
             "id": 4,
             "name": " ",
             "logo": "./assets/team4.jpg",
+            "enabled": true,
             "teammates": []
         }
     ],
     "players": [
-        {"id": 1, "nickname": "后藤独", "name": "", "country": "CN", "photo": "assets/default_player.png"},
+        {"id": 1, "nickname": "后藤独", "name": "", "country": "CN", "photo": "assets/player_1.png"},
         {"id": 2, "nickname": "EYEL1D ", "name": "", "country": "CN", "photo": "assets/default_player.png"},
         {"id": 3, "nickname": "GXH", "name": "", "country": "CN", "photo": "assets/default_player.png"},
         {"id": 4, "nickname": "鱼米", "name": "", "country": "CN", "photo": "assets/default_player.png"},
